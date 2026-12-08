@@ -1,0 +1,113 @@
+# names who need to be converted to object
+NAMES: ['path', 'switch', 'task_params', 'model_params']
+
+RUN_NAME: inr_base_paper
+
+path: # DO NOT MODIFY THIS NAME
+  # corpus
+  train_data: ~data/processed/train.pkl
+  eval_data: ~data/processed/eval.pkl
+  test_data: ~data/processed/test.pkl
+  # columns row data
+  columns_continuous_path: ~references/columns/columns_continuous.txt
+  columns_discrete_path: ~references/columns/columns_discrete.txt
+  columns_binary_path: ~references/columns/columns_binary.txt
+  # columns for model
+  columns_rnn_path: ~references/columns_model/columns_rnn.txt
+  columns_dense_path: ~references/columns_model/columns_dense.txt
+  # other columns
+  columns_to_delete_path: ~references/columns_to_delete.txt
+  columns_to_shift_path: ~references/columns_to_shift_inr.txt
+  columns_new_med_path: ~references/columns_new_med.txt
+  # output result, directory must be ended with '/'
+  # 模型保存路径
+  output_dir: ~outputs/models/~
+  # 预测结果保存路径
+  output_res_dir: ~outputs/tmp/new/~
+  # 日志路径
+  logging_dir: ~logs/~
+  # 训练好的模型路径
+  #pretrained_model_path: ~outputs/models/inr_base_paper/checkpoint-seed4-116
+  # 训练好的scaler目录
+  #pretrained_scaler_path: ~outputs/models/inr_base_paper/
+
+# switch
+switch:
+  do_train: True
+  do_eval: True
+  do_predict: True
+  do_lower: True
+  disable_early_stopping: False
+  use_cuda: True
+  disable_tqdm: False
+  # shuffle训练集
+  shuffle: True
+  # 预测之前读取最优模型,和early stop配合使用
+  load_best_model_at_end: True
+  # 删除最好以外的checkpoint
+  keep_only_one_model: True
+  # 使用训练好的scaler
+  use_pretrained_scaler: False
+  # 保存scaler
+  save_scaler: True
+  # 保存optimizer和schedular,用于继续训练
+  save_optimizer_and_schedular: False
+  # 使用人工构造的特征
+  use_personalized_features: True
+  # 特征中加入新的药品
+  add_new_med: False
+  # 是否过滤使用新药的患者
+  filter_lmh_patient: False
+
+# personalized information
+task_params:
+  columns_additional: ['hisidb', 'execute_time_date', 'surgery_end_time']
+  col_hisidb: hisidb
+  label_name: '5211'
+  schedular_max_steps: None
+
+
+# feature engine
+feature_engine:
+  - standard|feature_list:
+
+# training
+cuda_visible_devices: '0'
+seed: [4, 5, 6, 7, 8]
+learning_rate: 5.e-4
+batch_size: 32
+gradient_accumulation_steps: 1
+early_stop_patience: 3
+num_train_epochs: 100
+max_steps: -1
+warmup_ratio: 0.1
+warmup_steps: 0.0
+metric_for_best_model: loss
+greater_is_better: False
+max_len: 128
+
+# evaluate, log and save
+evaluation_strategy: epoch
+eval_steps: 20
+logging_strategy: epoch
+logging_steps: 20
+logging_first_step: True
+save_strategy: epoch
+save_steps: 20
+
+model_params:
+  transformer:
+    d_model: 128
+    nhead: 4
+    dim_feedforward: 128
+    dropout: 0.0
+    batch_first: True
+    num_layers: 2
+    max_len: 64
+    output_attention: False
+    lookback: 0
+  dense:
+    proj_size: 64
+    dropout: 0.0
+  embedding:
+    dropout: 0.0
